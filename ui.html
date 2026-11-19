@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCU AR 실험</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+:root {
+  --bg: #f2f4f7; --card: #fff; --ink: #0f1722; --mute: #6b7685; --line: #e4e8ee; --soft: #f7f8fa;
+  --accent: #1d4ed8; --up: #0f8a4f; --down: #c62828; --warn: #b45309;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 500 16px/1.5 "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; letter-spacing: -0.2px; }
+button, input, select { font: inherit; color: inherit; }
+
+header { position: sticky; top: 0; z-index: 5; background: var(--ink); color: #fff;
+  display: flex; align-items: center; gap: 10px; padding: 14px 28px; }
+header h1 { margin: 0 auto 0 0; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+header button { background: transparent; border: 1.5px solid rgba(255,255,255,.28); color: #fff; font-weight: 700;
+  padding: 7px 14px; border-radius: 10px; cursor: pointer; }
+header button:hover { background: rgba(255,255,255,.1); }
+
+main { max-width: 1180px; margin: 0 auto; padding: 24px 24px 64px; display: grid; gap: 18px; }
+.card { background: var(--card); border-radius: 16px; padding: 22px 24px; }
+h2 { margin: 0 0 16px; font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+h2 .n { font-size: 14px; font-weight: 800; color: #fff; background: var(--accent); border-radius: 99px; padding: 1px 10px; }
+
+table { width: 100%; border-collapse: collapse; }
+th { font-size: 13px; font-weight: 700; color: var(--mute); text-align: right; padding: 0 14px 10px; border-bottom: 2px solid var(--ink); }
+th:first-child, td:first-child { text-align: left; }
+td { padding: 14px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+tr:last-child td { border-bottom: 0; }
+
+.case { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 17px; }
+.bar { width: 5px; height: 34px; border-radius: 3px; }
+.case small { display: block; font-size: 13px; font-weight: 600; color: var(--mute); }
+.tag { font-size: 12px; font-weight: 800; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 6px; padding: 0 6px; }
+.big { font-size: 21px; font-weight: 800; }
+.big u { text-decoration: none; font-size: 13px; font-weight: 700; color: var(--mute); margin-left: 3px; }
+.small { font-size: 13px; font-weight: 600; color: var(--mute); }
+.eb { font-size: 12px; font-weight: 800; color: var(--warn); }
+.none { color: #c3c9d2; font-weight: 700; }
+
+.empty { display: flex; align-items: center; gap: 14px; color: var(--mute); font-weight: 600; flex-wrap: wrap; }
+.empty b { color: var(--ink); }
+.path { font-size: 13px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 560px; direction: rtl; }
+.link { background: none; border: 0; color: var(--accent); font-weight: 800; cursor: pointer; padding: 0; }
+
+.runs td { padding: 11px 14px; }
+.runs td.f { font-size: 13px; color: var(--mute); font-weight: 500; text-align: left; }
+.runs tr.dup td { opacity: .45; }
+input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+.go { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 2px solid var(--ink); }
+.go select, .go input { border: 1.5px solid #cdd3dc; border-radius: 10px; padding: 9px 12px; font-weight: 700; background: #fff; }
+.go input { width: 120px; }
+.go .sp { flex: 1; }
+.primary { background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 11px 22px; font-weight: 800; cursor: pointer; }
+.primary:disabled { background: #a9b7d6; cursor: default; }
+
+.ctrl { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.seg { display: inline-flex; background: var(--soft); border: 1.5px solid var(--line); border-radius: 11px; padding: 3px; }
+.seg button { border: 0; background: none; padding: 7px 16px; border-radius: 8px; font-weight: 700; color: var(--mute); cursor: pointer; }
+.seg button.on { background: var(--ink); color: #fff; }
+svg text { font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; }
+.cmp { margin-top: 6px; }
+.up { color: var(--up); } .down { color: var(--down); }
+
+.toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: var(--ink); color: #fff;
+  font-weight: 700; padding: 12px 20px; border-radius: 12px; display: none; max-width: 640px; white-space: pre-wrap; z-index: 9; }
+.toast.err { background: var(--down); }
+.busy { opacity: .5; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MCU AR 실험</h1>
+  <button onclick="load()">새로고침</button>
+  <button onclick="act('/api/open', {what: 'xlsx'})">엑셀</button>
+  <button onclick="act('/api/open', {what: 'data'})">폴더</button>
+  <button onclick="quit()">종료</button>
+</header>
+
+<main id="main">
+  <section class="card"><h2>케이스</h2><div id="matrix"></div></section>
+  <section class="card"><h2 id="newTitle">새 파일</h2><div id="runs"></div></section>
+  <section class="card">
+    <h2>비교</h2>
+    <div class="ctrl" id="ctrl"></div>
+    <svg id="chart" viewBox="0 0 1000 430" width="100%"></svg>
+    <div class="cmp" id="cmp"></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const HEX = ['#1d4ed8', '#e0562b', '#16a34a', '#9333ea', '#0891b2', '#be123c'];
+const V = {metric: 'Q', mode: 'val', x: 'cmm'};
+let S = null, picked = new Set(), showDup = false;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const n = (v, d) => v == null || isNaN(v) ? '—' : Number(v).toFixed(d);
+const cmm = x => Number(x).toFixed(1);
+const ar = a => a == null ? '?' : String(+a);
+const pct = r => r == null ? null : (r - 1) * 100;
+const sgn = v => (v > 0 ? '+' : '') + n(v, 1) + ' %';
+const color = i => HEX[i % HEX.length];
+
+function toast(msg, err) {
+  const t = $('toast');
+  t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.style.display = 'block';
+  clearTimeout(t.h); t.h = setTimeout(() => t.style.display = 'none', err ? 12000 : 5000);
+}
+async function call(url, body) {
+  const r = await fetch(url, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+async function load() {
+  $('main').classList.add('busy');
+  try { S = await call('/api/state'); render(); } catch (e) { toast(e.message, true); }
+  $('main').classList.remove('busy');
+}
+async function act(url, body, reload) {
+  $('main').classList.add('busy');
+  try { const j = await call(url, body); if (j.msg) toast(j.msg); if (reload) { picked.clear(); await load(); } }
+  catch (e) { toast(e.message, true); }
+  $('main').classList.remove('busy');
+}
+async function quit() {
+  if (!confirm('프로그램을 끌까요?')) return;
+  try { await call('/api/quit', {}); } catch (e) {}
+  document.body.innerHTML = '<main><section class="card"><h2>종료했습니다</h2><div class="small">다시 쓰려면 실행.bat을 누르세요.</div></section></main>';
+}
+
+function render() { renderMatrix(); renderRuns(); renderCompare(); }
+
+// ── 케이스 ──
+function caseCell(c, i) {
+  return `<div class="case"><span class="bar" style="background:${color(i)}"></span><div>${esc(c.케이스)} ${c.기준 ? '<span class="tag">기준</span>' : ''}<small>AR ${ar(c.AR)}${c.옵션 ? ' · ' + esc(c.옵션) : ''}</small></div></div>`;
+}
+function renderMatrix() {
+  if (!S.cases.length) { $('matrix').innerHTML = '<div class="empty">아직 케이스가 없습니다. 새 파일을 가져오면 생깁니다.</div>'; return; }
+  let h = '<table><tr><th></th>' + S.cmms.map(x => `<th>${cmm(x)} CMM</th>`).join('') + '</tr>';
+  S.cases.forEach((c, i) => {
+    h += `<tr><td>${caseCell(c, i)}</td>` + S.cmms.map(x => {
+      const p = c.flows[x];
+      if (!p) return '<td class="none">—</td>';
+      const eb = p.EB < 95 || p.EB > 105 ? ` · <span class="eb">EB ${n(p.EB, 1)}</span>` : '';
+      return `<td><div class="big">${n(p.Q_avg, 1)}<u>W</u></div><div class="small">${n(p.dP, 3)} Pa${eb}</div></td>`;
+    }).join('') + '</tr>';
+  });
+  $('matrix').innerHTML = h + '</table>';
+}
+
+// ── 새 파일 ──
+function renderRuns() {
+  const fresh = S.runs.filter(r => !r.중복), dup = S.runs.length - fresh.length;
+  picked = new Set([...picked].filter(k => S.runs.some(r => r.key === k)));
+  if (!S._seen) { fresh.forEach(r => picked.add(r.key)); S._seen = true; }
+  $('newTitle').innerHTML = '새 파일' + (fresh.length ? ` <span class="n">${fresh.length}</span>` : '');
+  const folder = `<span class="path" title="${esc(S.inbox)}">&lrm;${esc(S.inbox)}&lrm;</span><button class="link" onclick="changeInbox()">폴더 변경</button>`;
+  const dupBtn = dup ? `<button class="link" onclick="showDup=!showDup; renderRuns()">${showDup ? '이미 가져온 것 숨기기' : `이미 가져온 것 ${dup}개 보기`}</button>` : '';
+  const rows = S.runs.filter(r => showDup || !r.중복).sort((a, b) => a.CMM - b.CMM || a.시작.localeCompare(b.시작));
+  if (S.inbox_err) { $('runs').innerHTML = `<div class="empty"><b style="color:var(--down)">${esc(S.inbox_err)}</b>${folder}</div>`; return; }
+  if (!rows.length) { $('runs').innerHTML = `<div class="empty"><b>새 파일 없음</b>${folder}${dupBtn}</div>`; return; }
+
+  let h = '<table class="runs"><tr><th style="width:40px"></th><th>풍량</th><th>기록 시작</th><th>공기 · 물</th><th>run</th><th style="text-align:left">파일</th></tr>';
+  rows.forEach(r => {
+    const state = r.미완료 ? ' <span class="eb">기록 0행</span>' : (r.중복 ? ' <span class="eb">이미 있음</span>' : '');
+    h += `<tr class="${r.중복 ? 'dup' : ''}"><td><input type="checkbox" ${picked.has(r.key) ? 'checked' : ''} onchange="pick('${r.key}', this.checked)"></td>
+      <td><span class="big">${cmm(r.CMM)}</span><span class="small"> CMM</span>${state}</td><td class="small">${esc(r.시작.slice(5, 16))}</td>
+      <td class="small">${r.T} °C · ${r.W} LPM</td><td class="small">${r.run_id ?? '—'}</td><td class="f">${r.files.map(esc).join('<br>')}</td></tr>`;
+  });
+  const opts = `<option value="${S.next_no}">새 케이스 · Case ${String(S.next_no).padStart(2, '0')}</option>` +
+    S.cases.slice().reverse().map(c => `<option value="${c.no}">${esc(c.케이스)} · AR ${ar(c.AR)}</option>`).join('');
+  h += `</table><div class="go"><select id="caseSel" onchange="syncForm()">${opts}</select>
+    <input id="ar" placeholder="AR" inputmode="decimal"><input id="opt" value="옵션 1" placeholder="옵션">
+    ${dupBtn}<span class="sp"></span><button class="primary" id="goBtn" onclick="doImport()"></button></div>`;
+  $('runs').innerHTML = h;
+  syncForm();
+}
+function pick(k, on) { on ? picked.add(k) : picked.delete(k); syncForm(); }
+function syncForm() {
+  const sel = $('caseSel'); if (!sel) return;
+  const isNew = +sel.value === S.next_no;
+  $('ar').style.display = $('opt').style.display = isNew ? '' : 'none';
+  $('goBtn').disabled = !picked.size;
+  $('goBtn').textContent = picked.size ? `${picked.size}개 가져오기` : '파일을 고르세요';
+}
+function doImport() {
+  const no = +$('caseSel').value, isNew = no === S.next_no, a = $('ar').value.trim();
+  if (isNew && (!a || isNaN(+a))) { toast('새 케이스는 AR 값을 숫자로 넣어 주세요.', true); $('ar').focus(); return; }
+  const sel = S.runs.filter(r => picked.has(r.key));
+  const name = isNew ? `Case ${String(no).padStart(2, '0')} (AR ${a})` : S.cases.find(c => c.no === no).케이스;
+  const dup = sel.filter(r => r.중복).length;
+  if (!confirm(`${name}에 ${sel.length}개를 넣습니다.\n풍량 ${sel.map(r => cmm(r.CMM)).join(', ')} CMM` + (dup ? `\n\n이미 가져온 run ${dup}개가 섞여 있습니다.` : ''))) return;
+  act('/api/import', {keys: [...picked], case: no, ar: isNew ? a : '', option: isNew ? $('opt').value : ''}, true);
+}
+function changeInbox() { const p = prompt('받은 파일 폴더', S.inbox); if (p) act('/api/inbox', {path: p}, true); }
+
+// ── 비교 ── (주소 뒤 #Q-rel-ar 처럼 붙이면 그 보기로 열림)
+function seg(key, items) {
+  return `<div class="seg">${items.map(([v, t]) => `<button class="${V[key] === v ? 'on' : ''}" onclick="V.${key}='${v}'; renderCompare()">${t}</button>`).join('')}</div>`;
+}
+function renderCompare() {
+  $('ctrl').innerHTML = seg('metric', [['Q', '방열량'], ['P', '차압']]) + seg('mode', [['val', '값'], ['rel', '기준 대비']]) +
+    seg('x', [['cmm', '가로축 풍량'], ['ar', '가로축 AR']]);
+  const rel = V.mode === 'rel';
+  const key = V.metric === 'Q' ? (rel ? 'Q비' : 'Q_avg') : (rel ? 'dP비' : 'dP');
+  const val = p => p && p[key] != null ? (rel ? pct(p[key]) : p[key]) : null;
+  const dec = rel ? 1 : (V.metric === 'Q' ? 1 : 3);
+  const ylab = (V.metric === 'Q' ? '방열량' : '차압') + (rel ? ' 변화 (%)' : (V.metric === 'Q' ? ' Q_avg (W)' : ' Δp (Pa)'));
+  const cases = rel ? S.cases.filter(c => !c.기준) : S.cases;
+  let series;
+  if (V.x === 'cmm') {
+    series = cases.map(c => ({name: c.케이스, color: color(S.cases.indexOf(c)),
+      pts: S.cmms.map(x => [+x, val(c.flows[x])]).filter(p => p[1] != null)}));
+  } else {
+    series = S.cmms.map((x, i) => ({name: cmm(x) + ' CMM', color: HEX[(i + 2) % HEX.length],
+      pts: S.cases.filter(c => c.AR != null).map(c => [+c.AR, val(c.flows[x])]).filter(p => p[1] != null)}));
+  }
+  series = series.filter(s => s.pts.length);
+  const msg = rel && !cases.length ? '기준 말고 다른 케이스가 들어오면 여기에 비교가 나옵니다' : '데이터 없음';
+  chart($('chart'), series, V.x === 'cmm' ? '풍량 (CMM)' : 'AR', ylab, dec, rel, msg, 0.1, V.x === 'ar');
+
+  // 표
+  if (!S.cmms.length) { $('cmp').innerHTML = ''; return; }
+  let h = '<table><tr><th>풍량</th>' + S.cases.map((c, i) => `<th><span style="color:${color(i)}">●</span> ${esc(c.케이스)} · AR ${ar(c.AR)}</th>`).join('') + '</tr>';
+  S.cmms.forEach(x => {
+    h += `<tr><td><b>${cmm(x)}</b> <span class="small">CMM</span></td>` + S.cases.map(c => {
+      const v = val(c.flows[x]);
+      if (rel && c.기준) return '<td class="small">기준</td>';
+      if (v == null) return '<td class="none">—</td>';
+      if (rel) return `<td class="big ${v > 0.05 ? 'up' : v < -0.05 ? 'down' : ''}">${sgn(v)}</td>`;
+      return `<td class="big">${n(v, dec)}<u>${V.metric === 'Q' ? 'W' : 'Pa'}</u></td>`;
+    }).join('') + '</tr>';
+  });
+  $('cmp').innerHTML = h + '</table>';
+}
+function step(span) {
+  const raw = span / 5, m = Math.pow(10, Math.floor(Math.log10(raw)));
+  return [1, 2, 2.5, 5, 10].map(k => k * m).find(s => s >= raw);
+}
+function chart(svg, series, xl, yl, dec, rel, msg, sxFix, labelLeft) {
+  const W = 1000, H = 430, L = 80, R = 120, T = 18, B = 58;
+  const pts = series.flatMap(s => s.pts);
+  if (!pts.length) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="17" font-weight="700" fill="#9aa3af">${msg}</text>`; return; }
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]).concat(rel ? [0] : []);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  if (x1 - x0 < 1e-9) { x0 -= 0.1; x1 += 0.1; }
+  if (y1 - y0 < 1e-9) { const d = Math.abs(y1) * 0.1 || 1; y0 -= d; y1 += d; }
+  const sx = sxFix || step(x1 - x0), sy = step(y1 - y0);
+  x0 = Math.round((x0 - sx * (labelLeft ? 2 : 1)) / sx) * sx; x1 = Math.round((x1 + sx) / sx) * sx;
+  const lo = Math.min(...ys), hi = Math.max(...ys);
+  y0 = Math.floor(y0 / sy) * sy; y1 = Math.ceil(y1 / sy) * sy;
+  if (lo - y0 < sy * 0.25) y0 -= sy;
+  if (y1 - hi < sy * 0.25) y1 += sy;
+  if (!rel && y0 < 0) y0 = 0;
+  const X = v => L + (v - x0) / (x1 - x0) * (W - L - R), Y = v => H - B - (v - y0) / (y1 - y0) * (H - T - B);
+  const d = s => (String(+s.toPrecision(6)).split('.')[1] || '').length;
+  let g = '';
+  for (let v = y0; v <= y1 + sy / 1e6; v += sy) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#edf0f4" stroke-width="1.5"/><text x="${L - 12}" y="${Y(v) + 5}" text-anchor="end" font-size="15" font-weight="600" fill="#6b7685">${rel && v > 0 ? '+' : ''}${v.toFixed(d(sy))}</text>`;
+  for (let v = x0; v <= x1 + sx / 1e6; v += sx) g += `<text x="${X(v)}" y="${H - B + 26}" text-anchor="middle" font-size="15" font-weight="600" fill="#6b7685">${v.toFixed(d(sx))}</text>`;
+  g += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="#0f1722" stroke-width="2"/>`;
+  if (rel) g += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#0f1722" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+  g += `<text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle" font-size="16" font-weight="800" fill="#0f1722">${xl}</text>`;
+  g += `<text transform="translate(18 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" font-size="16" font-weight="800" fill="#0f1722">${yl}</text>`;
+  const ends = [];
+  series.forEach(s => {
+    const p = s.pts.slice().sort((a, b) => a[0] - b[0]);
+    g += `<polyline fill="none" stroke="${s.color}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="${p.map(q => X(q[0]) + ',' + Y(q[1])).join(' ')}"/>`;
+    p.forEach(q => g += `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="6.5" fill="${s.color}" stroke="#fff" stroke-width="2.5"><title>${esc(s.name)} · ${q[0]} → ${n(q[1], dec)}</title></circle>`);
+    const e = labelLeft ? p[0] : p[p.length - 1];
+    ends.push({y: Y(e[1]), x: X(e[0]), name: s.name, color: s.color});
+  });
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 20) ends[i].y = ends[i - 1].y + 20;
+  ends.forEach(e => g += labelLeft
+    ? `<text x="${e.x - 14}" y="${e.y + 5}" text-anchor="end" font-size="15" font-weight="800" fill="${e.color}">${esc(e.name)}</text>`
+    : `<text x="${Math.min(e.x + 14, W - R + 14)}" y="${e.y + 5}" font-size="15" font-weight="800" fill="${e.color}">${esc(e.name)}</text>`);
+  svg.innerHTML = g;
+}
+(([m, o, x]) => { if (m) V.metric = m; if (o) V.mode = o; if (x) V.x = x; })(location.hash.slice(1).split('-'));
+load();
+</script>
+</body>
+</html>

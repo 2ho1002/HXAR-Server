@@ -1,0 +1,17 @@
+# 비밀 · 기록 · 데이터 (절대 올리지 않음)
+_진단/
+_백업/
+_구버전/
+_이전 목록/
+.webview/
+__pycache__/
+*.log
+.hx_cache.json
+hx_data.js
+hx3d_*.js
+*.xlsx
+*.html
+!ui.html
+web_auth.json
+admin_key.txt
+*.env
